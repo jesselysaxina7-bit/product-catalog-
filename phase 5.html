@@ -1,0 +1,91 @@
+import React, { useState } from "react";
+
+const productsData = [
+  { id: 1, name: "Laptop", category: "Electronics", price: 55000 },
+  { id: 2, name: "Headphones", category: "Electronics", price: 1500 },
+  { id: 3, name: "T-Shirt", category: "Clothing", price: 800 },
+  { id: 4, name: "Shoes", category: "Clothing", price: 2200 },
+  { id: 5, name: "Watch", category: "Accessories", price: 3500 },
+  { id: 6, name: "Bag", category: "Accessories", price: 1800 },
+];
+
+export default function ProductCatalog() {
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [maxPrice, setMaxPrice] = useState(60000);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const categories = ["All", ...new Set(productsData.map((p) => p.category))];
+
+  const filteredProducts = productsData.filter((product) => {
+    const matchesCategory =
+      selectedCategory === "All" || product.category === selectedCategory;
+    const matchesPrice = product.price <= maxPrice;
+    const matchesSearch = product.name
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
+    return matchesCategory && matchesPrice && matchesSearch;
+  });
+
+  return (
+    <div className="min-h-screen bg-gray-100 p-6">
+      <h1 className="text-3xl font-bold text-center mb-6">
+        🛍️ Product Catalog
+      </h1>
+
+      {/* Filters Section */}
+      <div className="flex flex-wrap justify-center gap-4 mb-6">
+        {/* Category Filter */}
+        <select
+          className="p-2 border rounded"
+          onChange={(e) => setSelectedCategory(e.target.value)}
+        >
+          {categories.map((cat) => (
+            <option key={cat}>{cat}</option>
+          ))}
+        </select>
+
+        {/* Price Filter */}
+        <div>
+          <label className="mr-2 font-semibold">Max Price:</label>
+          <input
+            type="range"
+            min="500"
+            max="60000"
+            value={maxPrice}
+            onChange={(e) => setMaxPrice(Number(e.target.value))}
+          />
+          <span className="ml-2">₹{maxPrice}</span>
+        </div>
+
+        {/* Search Bar */}
+        <input
+          type="text"
+          placeholder="Search product..."
+          className="p-2 border rounded"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+      </div>
+
+      {/* Products Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        {filteredProducts.length ? (
+          filteredProducts.map((product) => (
+            <div
+              key={product.id}
+              className="bg-white p-4 rounded-xl shadow hover:shadow-lg transition"
+            >
+              <h2 className="text-xl font-semibold">{product.name}</h2>
+              <p className="text-gray-500">{product.category}</p>
+              <p className="text-green-600 font-bold mt-2">₹{product.price}</p>
+            </div>
+          ))
+        ) : (
+          <p className="text-center col-span-3 text-gray-600">
+            No products found.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
